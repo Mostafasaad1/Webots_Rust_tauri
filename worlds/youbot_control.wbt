@@ -1,0 +1,60 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/kuka/youbot/protos/Youbot.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/WoodenBox.proto"
+
+WorldInfo {
+  info [
+    "KUKA youBot control with Rust and Tauri"
+  ]
+  title "Youbot Rust Control"
+  basicTimeStep 16
+}
+Viewpoint {
+  orientation -0.11339178125471675 -0.10377464165564887 0.9881223490710688 4.092120406821396
+  position 1.954705573426868 1.4871404170138472 0.8197943568858713
+  follow "youBot"
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+Floor {
+  size 10 10
+}
+WoodenBox {
+  translation 1 1 0.3
+  name "box1"
+}
+WoodenBox {
+  translation -1 2 0.3
+  name "box2"
+}
+WoodenBox {
+  translation 2 -1 0.3
+  name "box3"
+}
+Youbot {
+  translation 0 0 0.1
+  controller "<extern>"
+  bodySlot [
+    Camera {
+      translation 0.2 0 0.1
+      name "camera"
+      fieldOfView 1.0
+      width 160
+      height 120
+    }
+    Lidar {
+      translation 0.2 0 0.15
+      name "lidar"
+      fieldOfView 3.14159
+      horizontalResolution 180
+      numberOfLayers 1
+      maxRange 5
+    }
+  ]
+}
