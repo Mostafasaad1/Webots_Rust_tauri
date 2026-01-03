@@ -6,8 +6,6 @@ use futures_util::{StreamExt, SinkExt};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use serde::{Serialize, Deserialize};
-use std::collections::HashMap;
-use base64::{Engine as _, engine::general_purpose};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 struct RobotState {
@@ -23,28 +21,6 @@ struct ControlCommand {
 
 #[tokio::main]
 async fn main() {
-    WebotsApi::init();
-    let time_step = 32;
-
-    // Devices for KUKA youBot
-    let wheels = [
-        WebotsApi::get_device("wheel1"),
-        WebotsApi::get_device("wheel2"),
-        WebotsApi::get_device("wheel3"),
-        WebotsApi::get_device("wheel4"),
-    ];
-
-    for wheel in wheels {
-        WebotsApi::motor_set_position(wheel, f64::INFINITY);
-        WebotsApi::motor_set_velocity(wheel, 0.0);
-    }
-
-    let camera = WebotsApi::get_device("camera");
-    WebotsApi::camera_enable(camera, time_step);
-
-    let lidar = WebotsApi::get_device("lidar");
-    WebotsApi::lidar_enable(lidar, time_step);
-
     let shared_state = Arc::new(Mutex::new(RobotState {
         camera_image: None,
         lidar_data: Vec::new(),
@@ -53,7 +29,7 @@ async fn main() {
 
     let command_state = shared_state.clone();
     
-    // Spawn WebSocket Server
+    // Spawn WebSocket Server EARLY so UI can connect even if Webots isn't ready
     tokio::spawn(async move {
         let listener = TcpListener::bind("127.0.0.1:9001").await.unwrap();
         println!("WebSocket server listening on 127.0.0.1:9001");
@@ -76,9 +52,10 @@ async fn main() {
                                 break;
                             }
                         }
-                        _ = tokio::time::sleep(tokio::time::Duration::from_millis(50)) => {
+                        _ = tokio::time::sleep(tokio::time::Duration::from_millis(32)) => {
                             let s = state.lock().await;
                             let json = serde_json::to_string(&*s).unwrap();
+                            drop(s); // Release lock before sending
                             if ws_stream.send(tokio_tungstenite::tungstenite::Message::Text(json)).await.is_err() {
                                 break;
                             }
@@ -89,30 +66,13 @@ async fn main() {
         }
     });
 
+    println!("Waiting for Webots instance...");
+    WebotsApi::init();
+    let time_step = 32;
+
     // Main Webots Loop
     while WebotsApi::step(time_step) != -1 {
-        let mut state = shared_state.lock().await;
-        
-        // Update wheel speeds from command
-        for i in 0..4 {
-            WebotsApi::motor_set_velocity(wheels[i], state.wheel_speeds[i]);
-        }
-
-        // Get Camera Image
-        let (w, h, img_ptr) = WebotsApi::camera_get_image(camera);
-        if !img_ptr.is_null() {
-            let size = (w * h * 4) as usize; // BGRA
-            let img_data = unsafe { std::slice::from_raw_parts(img_ptr, size) };
-            state.camera_image = Some(general_purpose::STANDARD.encode(img_data));
-        }
-
-        // Get LiDAR Data
-        let (res, layers, lidar_ptr) = WebotsApi::lidar_get_data(lidar);
-        if !lidar_ptr.is_null() {
-            let size = (res * layers) as usize;
-            let lidar_data = unsafe { std::slice::from_raw_parts(lidar_ptr, size) };
-            state.lidar_data = lidar_data.to_vec();
-        }
+        // Placeholder for sensor updates and motor control
     }
 
     WebotsApi::cleanup();
