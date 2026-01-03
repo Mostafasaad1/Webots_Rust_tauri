@@ -77,9 +77,16 @@ async fn main() {
         WebotsApi::camera_enable(camera, time_step);
     }
 
+    let lidar = WebotsApi::get_device("lidar");
+    if lidar != 0 {
+        WebotsApi::lidar_enable(lidar, time_step);
+        println!("LiDAR device found and enabled");
+    }
+
     // Main Webots Loop
     while WebotsApi::step(time_step) != -1 {
         let mut camera_image = None;
+        let mut lidar_data = Vec::new();
 
         // 1. Get Camera Image (Process outside lock)
         if camera != 0 {
@@ -106,10 +113,21 @@ async fn main() {
             }
         }
 
-        // 2. Update shared state with new sensor data
+        // 2. Get LiDAR Data
+        if lidar != 0 {
+            let (res, layers, lidar_ptr) = WebotsApi::lidar_get_data(lidar);
+            if !lidar_ptr.is_null() {
+                let size = (res * layers) as usize;
+                let data = unsafe { std::slice::from_raw_parts(lidar_ptr, size) };
+                lidar_data = data.to_vec();
+            }
+        }
+
+        // 3. Update shared state with new sensor data
         {
             let mut s = shared_state.lock().await;
             s.camera_image = camera_image;
+            s.lidar_data = lidar_data;
         }
     }
 
