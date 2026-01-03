@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webots Robot Control - Enhanced UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #475569;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        .glass-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+        }
+
+        .canvas-container {
+            background: #000;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="p-6">
+    <div class="max-w-7xl mx-auto h-screen flex flex-col">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8 glass-card p-4">
+            <h1 class="text-2xl font-bold flex items-center gap-3">
+                <i class="fas fa-robot text-blue-500"></i>
+                Webots KUKA youBot
+            </h1>
+            <div id="connectionStatus" class="px-4 py-2 rounded-lg bg-red-500/20 text-red-500 border border-red-500/50">
+                Disconnected
+            </div>
+        </header>
+
+        <div class="grid grid-cols-12 gap-6 flex-grow overflow-hidden">
+            <!-- Left Panel: Sensors -->
+            <div class="col-span-8 flex flex-col gap-6 overflow-hidden">
+                <div class="glass-card p-4 flex-grow relative">
+                    <h3 class="text-sm font-semibold mb-4 text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-video"></i> Front Camera
+                    </h3>
+                    <div class="canvas-container h-[calc(100%-2rem)]">
+                        <canvas id="cameraCanvas" class="w-full h-full object-contain"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card p-4 h-64 relative">
+                    <h3 class="text-sm font-semibold mb-4 text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-satellite-dish"></i> 180° LiDAR Scan
+                    </h3>
+                    <div class="canvas-container h-[calc(100%-2rem)]">
+                        <canvas id="lidarCanvas" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Controls -->
+            <div class="col-span-4 flex flex-col gap-6">
+                <div class="glass-card p-6">
+                    <h3 class="text-sm font-semibold mb-6 text-gray-400 uppercase tracking-wider">
+                        Movement Controls
+                    </h3>
+                    <div class="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
+                        <!-- Controls will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
