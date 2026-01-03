@@ -83,8 +83,29 @@ async fn main() {
         println!("LiDAR device found and enabled");
     }
 
+    // Devices for KUKA youBot
+    let wheels = [
+        WebotsApi::get_device("wheel1"),
+        WebotsApi::get_device("wheel2"),
+        WebotsApi::get_device("wheel3"),
+        WebotsApi::get_device("wheel4"),
+    ];
+
+    for wheel in wheels {
+        WebotsApi::motor_set_position(wheel, f64::INFINITY);
+        WebotsApi::motor_set_velocity(wheel, 0.0);
+    }
+
     // Main Webots Loop
     while WebotsApi::step(time_step) != -1 {
+        // 1. Get current command speeds and update motors
+        {
+            let s = shared_state.lock().await;
+            for i in 0..4 {
+                WebotsApi::motor_set_velocity(wheels[i], s.wheel_speeds[i]);
+            }
+        }
+
         let mut camera_image = None;
         let mut lidar_data = Vec::new();
 
