@@ -6,6 +6,7 @@ use futures_util::{StreamExt, SinkExt};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use serde::{Serialize, Deserialize};
+use base64::{Engine as _, engine::general_purpose};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 struct RobotState {
@@ -70,9 +71,46 @@ async fn main() {
     WebotsApi::init();
     let time_step = 32;
 
+    // Attempt to get camera if it exists in the default Youbot model
+    let camera = WebotsApi::get_device("camera");
+    if camera != 0 {
+        WebotsApi::camera_enable(camera, time_step);
+    }
+
     // Main Webots Loop
     while WebotsApi::step(time_step) != -1 {
-        // Placeholder for sensor updates and motor control
+        let mut camera_image = None;
+
+        // 1. Get Camera Image (Process outside lock)
+        if camera != 0 {
+            let (w, h, img_ptr) = WebotsApi::camera_get_image(camera);
+            if !img_ptr.is_null() {
+                let size = (w * h * 4) as usize; // BGRA
+                let img_data = unsafe { std::slice::from_raw_parts(img_ptr, size) };
+                
+                let mut rgb_data = Vec::with_capacity((w * h * 3) as usize);
+                for chunk in img_data.chunks_exact(4) {
+                    rgb_data.push(chunk[2]); // R
+                    rgb_data.push(chunk[1]); // G
+                    rgb_data.push(chunk[0]); // B
+                }
+
+                let mut jpeg_data = Vec::new();
+                let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg_data, 30);
+                if let Ok(_) = encoder.encode(&rgb_data, w as u32, h as u32, image::ExtendedColorType::Rgb8) {
+                    let encoded = general_purpose::STANDARD.encode(jpeg_data);
+                    camera_image = Some(encoded);
+                } else {
+                    eprintln!("Failed to encode JPEG");
+                }
+            }
+        }
+
+        // 2. Update shared state with new sensor data
+        {
+            let mut s = shared_state.lock().await;
+            s.camera_image = camera_image;
+        }
     }
 
     WebotsApi::cleanup();
