@@ -52,6 +52,14 @@
             </div>
         </header>
 
+        <div class="grid grid-cols-12 gap-6 mb-4">
+            <div class="col-span-12 glass-card p-4 flex gap-8 text-xs font-mono text-gray-400">
+                <div>FPS: <span id="fpsCounter" class="text-blue-400">0</span></div>
+                <div>LIDAR: <span id="lidarPoints" class="text-green-400">0 pts</span></div>
+                <div>STATE: <span id="robotState" class="text-yellow-400">IDLE</span></div>
+            </div>
+        </div>
+
         <div class="grid grid-cols-12 gap-6 flex-grow overflow-hidden">
             <!-- Left Panel: Sensors -->
             <div class="col-span-8 flex flex-col gap-6 overflow-hidden">
@@ -192,7 +200,19 @@
                     this.updateCamera(data.data);
                 } else if (data.type === 'lidar' && data.data) {
                     this.updateLidar(data.data);
+                    this.updateTelemetry(data.data.length);
                 }
+            }
+
+            updateTelemetry(lidarCount) {
+                // Throttle telemetry updates to every 10th message
+                this.telemetryUpdateThrottle++;
+                if (this.telemetryUpdateThrottle < 10) return;
+                this.telemetryUpdateThrottle = 0;
+
+                const fps = Math.round(1000 / (Date.now() - this.lastFrameTime));
+                document.getElementById('fpsCounter').textContent = fps || 0;
+                document.getElementById('lidarPoints').textContent = `${lidarCount} pts`;
             }
 
             updateCamera(base64Data) {
