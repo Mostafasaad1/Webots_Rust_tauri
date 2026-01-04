@@ -237,6 +237,14 @@
                 ctx.fill();
             }
 
+            startMove(direction) {
+                this.sendMessage({ type: 'move', direction: direction });
+            }
+
+            stopMove() {
+                this.sendMessage({ type: 'move', direction: 'stop' });
+            }
+
             sendMessage(msg) {
                 if (this.ws && this.ws.readyState === WebSocket.OPEN) {
                     this.ws.send(JSON.stringify(msg));
