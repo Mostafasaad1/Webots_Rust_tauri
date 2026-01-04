@@ -80,7 +80,33 @@
                         Movement Controls
                     </h3>
                     <div class="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
-                        <!-- Controls will be added here -->
+                        <button onmousedown="controller.startMove('forward-left')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-up rotate-[-45deg]"></i>
+                        </button>
+                        <button onmousedown="controller.startMove('forward')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-up"></i>
+                        </button>
+                        <button onmousedown="controller.startMove('forward-right')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-up rotate-[45deg]"></i>
+                        </button>
+                        <button onmousedown="controller.startMove('left')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <button onmousedown="controller.stopMove()" class="p-4 rounded-xl bg-red-500/20 text-red-500 border border-red-500/50 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center">
+                            <i class="fas fa-stop"></i>
+                        </button>
+                        <button onmousedown="controller.startMove('right')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button onmousedown="controller.startMove('backward-left')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-down rotate-[45deg]"></i>
+                        </button>
+                        <button onmousedown="controller.startMove('backward')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-down"></i>
+                        </button>
+                        <button onmousedown="controller.startMove('backward-right')" onmouseup="controller.stopMove()" class="control-btn p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition-all flex items-center justify-center">
+                            <i class="fas fa-arrow-down rotate-[-45deg]"></i>
+                        </button>
                     </div>
                 </div>
             </div>
