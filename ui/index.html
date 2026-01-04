@@ -126,7 +126,37 @@
                 this.lastFrameTime = 0;
                 this.telemetryUpdateThrottle = 0;
                 
+                this.setupKeyboard();
                 this.connect();
+            }
+
+            setupKeyboard() {
+                const keyMap = {
+                    'w': 'forward', 'ArrowUp': 'forward',
+                    's': 'backward', 'ArrowDown': 'backward',
+                    'a': 'left', 'ArrowLeft': 'left',
+                    'd': 'right', 'ArrowRight': 'right',
+                    'q': 'forward-left',
+                    'e': 'forward-right',
+                    'z': 'backward-left',
+                    'c': 'backward-right'
+                };
+
+                let lastKey = null;
+
+                window.addEventListener('keydown', (e) => {
+                    if (keyMap[e.key] && lastKey !== e.key) {
+                        lastKey = e.key;
+                        this.startMove(keyMap[e.key]);
+                    }
+                });
+
+                window.addEventListener('keyup', (e) => {
+                    if (keyMap[e.key]) {
+                        lastKey = null;
+                        this.stopMove();
+                    }
+                });
             }
 
             connect() {
