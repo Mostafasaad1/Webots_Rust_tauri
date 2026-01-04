@@ -140,7 +140,28 @@
             }
 
             updateCamera(base64Data) {
-                // To be implemented in next commit
+                if (this.isCameraLoading) return;
+                
+                // Deterministic frame skipping (limit to ~30fps if possible, or just avoid overlap)
+                const now = Date.now();
+                if (now - this.lastFrameTime < 30) return; 
+
+                this.isCameraLoading = true;
+                const img = new Image();
+                img.onload = () => {
+                    // Adjust canvas size to match image if needed
+                    if (this.cameraCanvas.width !== img.width) {
+                        this.cameraCanvas.width = img.width;
+                        this.cameraCanvas.height = img.height;
+                    }
+                    this.cameraCtx.drawImage(img, 0, 0);
+                    this.isCameraLoading = false;
+                    this.lastFrameTime = Date.now();
+                };
+                img.onerror = () => {
+                    this.isCameraLoading = false;
+                };
+                img.src = `data:image/jpeg;base64,${base64Data}`;
             }
 
             updateLidar(points) {
