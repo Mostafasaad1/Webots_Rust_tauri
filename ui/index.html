@@ -165,7 +165,50 @@
             }
 
             updateLidar(points) {
-                // To be implemented in next commit
+                const width = this.lidarCanvas.width = this.lidarCanvas.clientWidth;
+                const height = this.lidarCanvas.height = this.lidarCanvas.clientHeight;
+                const ctx = this.lidarCtx;
+
+                ctx.clearRect(0, 0, width, height);
+                
+                // Draw background grid
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1;
+                for (let r = 50; r < Math.max(width, height); r += 50) {
+                    ctx.beginPath();
+                    ctx.arc(width / 2, height - 20, r, Math.PI, 2 * Math.PI);
+                    ctx.stroke();
+                }
+
+                // Draw LiDAR points
+                const centerX = width / 2;
+                const centerY = height - 20;
+                const maxRange = 5.0; // 5 meters
+                const scale = (height - 40) / maxRange;
+
+                ctx.fillStyle = '#10b981';
+                points.forEach((range, i) => {
+                    if (range >= maxRange) return;
+
+                    // youBot SICK sensor is 180 deg, typically from index 0 (-90 deg) to N (+90 deg)
+                    // Angle calculation: map index to -PI/2 to +PI/2
+                    const angle = -Math.PI / 2 + (i / (points.length - 1)) * Math.PI;
+                    
+                    // Convert to Cartesian (Webots coordinates: X is forward, Y is left)
+                    // Here: Screen X is horizontal, Screen Y is vertical (up is forward)
+                    const x = centerX + Math.sin(angle) * range * scale;
+                    const y = centerY - Math.cos(angle) * range * scale;
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, 2 * Math.PI);
+                    ctx.fill();
+                });
+
+                // Draw robot position
+                ctx.fillStyle = '#3b82f6';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 5, 0, 2 * Math.PI);
+                ctx.fill();
             }
 
             sendMessage(msg) {
